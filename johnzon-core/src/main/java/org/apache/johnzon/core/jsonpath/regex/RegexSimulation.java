@@ -19,9 +19,7 @@
 
 package org.apache.johnzon.core.jsonpath.regex;
 
-import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.BEGIN;
 import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.CHAR;
-import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.END;
 import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.JUMP;
 import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.MATCH;
 import static org.apache.johnzon.core.jsonpath.regex.RegexProgram.SPLIT;
@@ -105,16 +103,6 @@ final class RegexSimulation {
                 case JUMP:
                     stack[top++] = program.next[pc];
                     break;
-                case BEGIN:
-                    if (pos == 0) {
-                        stack[top++] = program.next[pc];
-                    }
-                    break;
-                case END:
-                    if (pos == input.length()) {
-                        stack[top++] = program.next[pc];
-                    }
-                    break;
                 case MATCH:
                     if (search || pos == input.length()) {
                         matched = true;
@@ -138,8 +126,7 @@ final class RegexSimulation {
 
     /**
      * Continues where {@link LazyDfa} stopped: at {@code pos}, before the end of the input, with the CHAR
-     * instructions of its current state as the threads. Its pending END instructions cannot pass before the
-     * end, and a match up to {@code pos} has already been reported.
+     * instructions of its current state as the threads. A match up to {@code pos} has already been reported.
      */
     static boolean resume(RegexProgram program, String input, boolean search, int[] chars, int pos) {
         RegexSimulation sim = new RegexSimulation(program, input, search);
