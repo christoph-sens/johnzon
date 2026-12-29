@@ -66,10 +66,4 @@ abstract class RegexTree {
             this.set = set;
         }
     }
-
-    static final class Begin extends RegexTree {
-    }
-
-    static final class End extends RegexTree {
-    }
 }
