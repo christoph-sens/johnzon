@@ -57,7 +57,7 @@ final class RegexProgram {
      * Compiles a syntax tree.
      *
      * @param maxSize the maximum number of instructions
-     * @throws InvalidRegexp if the automaton would exceed {@code maxSize} instructions
+     * @throws RegexTooLargeException if the automaton would exceed {@code maxSize} instructions
      */
     static RegexProgram compile(RegexTree tree, int maxSize) {
         Builder builder = new Builder(maxSize);
@@ -88,7 +88,7 @@ final class RegexProgram {
 
         int add(int op, int nextPc, int altPc, CharSet set) {
             if (ops.size() >= maxSize) {
-                throw new InvalidRegexp();
+                throw new RegexTooLargeException(RegexTooLargeException.SIZE, maxSize);
             }
             ops.add(op);
             next.add(nextPc);

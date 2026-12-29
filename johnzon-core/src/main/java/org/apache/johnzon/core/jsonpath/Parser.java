@@ -52,6 +52,7 @@ import org.apache.johnzon.core.jsonpath.Ast.Selector;
 import org.apache.johnzon.core.jsonpath.Ast.Slice;
 import org.apache.johnzon.core.jsonpath.Ast.Test;
 import org.apache.johnzon.core.jsonpath.Ast.Wildcard;
+import org.apache.johnzon.core.jsonpath.regex.RegexTooLargeException;
 
 /**
  * Recursive-descent parser for the RFC 9535 grammar (appendix A), including the well-typedness
@@ -463,7 +464,12 @@ final class Parser {
         for (int i = 0; i < arguments.size(); i++) {
             checkArgument(arguments.get(i), function.parameter(i), positions.get(i));
         }
-        return new FunctionCall(function, unmodifiable(arguments), maxRegexSize);
+        try {
+            return new FunctionCall(function, unmodifiable(arguments), maxRegexSize);
+        } catch (RegexTooLargeException e) {
+            // Only match() and search() have a pattern, as their second argument.
+            throw error(e.messageKey(), positions.get(1), String.valueOf(e.limit()));
+        }
     }
 
     /** An argument is parsed as a logical expression; a bare operand is unwrapped. */
