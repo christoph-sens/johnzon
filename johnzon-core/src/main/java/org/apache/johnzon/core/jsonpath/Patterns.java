@@ -21,8 +21,11 @@ package org.apache.johnzon.core.jsonpath;
 
 import java.util.Optional;
 
+import jakarta.json.JsonException;
+
 import org.apache.johnzon.core.jsonpath.regex.IRegexp;
 import org.apache.johnzon.core.jsonpath.regex.RegexCache;
+import org.apache.johnzon.core.jsonpath.regex.RegexTooLargeException;
 
 /**
  * The compiled patterns of one {@code match()} or {@code search()} call of a query, in I-Regexp (RFC 9485),
@@ -43,6 +46,7 @@ final class Patterns {
      *
      * @param literal the pattern if it is a string literal, otherwise {@code null}
      * @param maxRegexSize the maximum number of automaton instructions of a pattern
+     * @throws RegexTooLargeException if the literal is a valid I-Regexp, but exceeds a limit
      */
     Patterns(String literal, int maxRegexSize) {
         this.literal = literal;
@@ -51,12 +55,20 @@ final class Patterns {
         this.cache = literal != null ? null : new RegexCache(maxRegexSize);
     }
 
-    /** Returns the compiled pattern, or empty if {@code pattern} is not a valid I-Regexp. */
+    /**
+     * Returns the compiled pattern, or empty if {@code pattern} is not a valid I-Regexp.
+     *
+     * @throws JsonException if {@code pattern} is a valid I-Regexp, but exceeds a limit
+     */
     Optional<IRegexp> get(String pattern) {
-        if (cache == null) {
-            // A literal pattern: the argument is always this literal.
-            return pattern.equals(literal) ? literalRegexp : IRegexp.compile(pattern, maxRegexSize);
+        try {
+            if (cache == null) {
+                // A literal pattern: the argument is always this literal.
+                return pattern.equals(literal) ? literalRegexp : IRegexp.compile(pattern, maxRegexSize);
+            }
+            return cache.get(pattern);
+        } catch (RegexTooLargeException e) {
+            throw new JsonException(JsonPathMessages.get(e.messageKey(), String.valueOf(e.limit())));
         }
-        return cache.get(pattern);
     }
 }
